@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>English Exam</title>
+  <link rel="stylesheet" href="../style.css">
+</head>
+<body>
+  <div class="container">
+    <h2>English Exam</h2>
+    <p id="welcome"></p>
+    <div id="timer">Time left: 40:00</div>
+    <div id="exam"></div>
+
+    <div class="nav-buttons">
+      <button onclick="prevQuestion()">Previous</button>
+      <button onclick="nextQuestion()">Next</button>
+      <button onclick="switchSubject()">Switch Subject</button>
+    </div>
+
+    <button onclick="submitExam()">Submit Exam</button>
+    <div id="result"></div>
+  </div>
+
+  <script>
+    const student = localStorage.getItem("cbt_student_name") || "Student";
+    document.getElementById("welcome").innerText = `Good luck, ${student}!`;
+
+    const questions = [
+      { q: "What is the opposite of 'hot'?", options: ["Cold","Warm","Cool","Boil"], answer: 0 },
+      { q: "Choose the correct spelling:", options: ["Accomodation","Accommodation","Acommodation","Accomadation"], answer: 1 },
+      { q: "Which word is a noun?", options: ["Run","Beauty","Quickly","Sleep"], answer: 1 },
+      { q: "Which is a correct sentence?", options: ["He go to school.","He goes to school.","He going to school.","He gone school."], answer: 1 },
+      { q: "What is the plural of 'child'?", options: ["Childs","Children","Childes","Childrens"], answer: 1 },
+      { q: "Fill in: She ___ playing.", options: ["is","are","was","were"], answer: 0 },
+      { q: "Synonym of 'happy'?", options: ["Sad","Joyful","Angry","Fear"], answer: 1 },
+      { q: "Antonym of 'light'?", options: ["Dark","Bright","Shine","Glow"], answer: 0 },
+      { q: "Which is a pronoun?", options: ["Book","He","Run","Big"], answer: 1 },
+      { q: "Correct article: ___ apple a day keeps the doctor away.", options: ["A","An","The","No article"], answer: 1 }
+    ];
+
+    let time=40*60,timer,current=0,answers=[];
+
+    function startTimer(){const t=document.getElementById("timer");timer=setInterval(()=>{let min=Math.floor(time/60),sec=time%60;t.innerText=`Time left: ${min}:${sec<10?"0"+sec:sec}`;if(time--<=0){clearInterval(timer);submitExam();}},1000);}
+    function loadQuestion(i){const exam=document.getElementById("exam");const q=questions[i],letters=["A","B","C","D"];exam.innerHTML=`<h3>Q${i+1}: ${q.q}</h3>`;q.options.forEach((opt,j)=>{const checked=answers[i]==j?"checked":"";exam.innerHTML+=`<label><input type="radio" name="q${i}" value="${j}" ${checked} onchange="answers[${i}]=${j}"><b>${letters[j]}.</b> ${opt}</label><br>`;});}
+    function nextQuestion(){if(current<questions.length-1){current++;loadQuestion(current);}}
+    function prevQuestion(){if(current>0){current--;loadQuestion(current);}}
+    function switchSubject(){window.location.href="../index.html";}
+    function submitExam(){let score=0;questions.forEach((q,i)=>{if(answers[i]==q.answer)score++;});document.getElementById("result").innerText=`${student}, your score: ${score}/${questions.length}`;clearInterval(timer);}
+    startTimer();loadQuestion(current);
+  </script>
+</body>
+</html>

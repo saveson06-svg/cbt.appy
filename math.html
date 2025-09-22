@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mathematics Exam</title>
+  <link rel="stylesheet" href="../style.css">
+</head>
+<body>
+  <div class="container">
+    <h2>Mathematics Exam</h2>
+    <p id="welcome"></p>
+    <div id="timer">Time left: 40:00</div>
+    <div id="exam"></div>
+
+    <div class="nav-buttons">
+      <button onclick="prevQuestion()">Previous</button>
+      <button onclick="nextQuestion()">Next</button>
+      <button onclick="switchSubject()">Switch Subject</button>
+    </div>
+
+    <button onclick="submitExam()">Submit Exam</button>
+    <div id="result"></div>
+  </div>
+
+  <script>
+    const student = localStorage.getItem("cbt_student_name") || "Student";
+    document.getElementById("welcome").innerText = `Good luck, ${student}!`;
+
+    const questions = [
+      { q: "What is 2 + 2?", options: ["3","4","5","6"], answer: 1 },
+      { q: "Solve: 5 × 3", options: ["8","15","10","20"], answer: 1 },
+      { q: "Square root of 81?", options: ["7","8","9","10"], answer: 2 },
+      { q: "12 ÷ 4 = ?", options: ["2","3","4","6"], answer: 1 },
+      { q: "What is 10% of 200?", options: ["10","20","30","40"], answer: 1 },
+      { q: "7 + 6 × 2 = ?", options: ["26","20","19","15"], answer: 2 },
+      { q: "1000 – 456 = ?", options: ["554","544","444","556"], answer: 0 },
+      { q: "Simplify: 25 ÷ 5", options: ["2","3","4","5"], answer: 3 },
+      { q: "Value of π (approx)?", options: ["3.14","2.17","3.41","4.13"], answer: 0 },
+      { q: "Area of a square with side 5?", options: ["10","20","25","30"], answer: 2 }
+    ];
+
+    let time = 40*60, timer, current = 0, answers = [];
+
+    function startTimer() {
+      const t = document.getElementById("timer");
+      timer = setInterval(() => {
+        let min = Math.floor(time/60), sec = time%60;
+        t.innerText = `Time left: ${min}:${sec<10?"0"+sec:sec}`;
+        if (time-- <= 0) { clearInterval(timer); submitExam(); }
+      }, 1000);
+    }
+
+    function loadQuestion(index) {
+      const exam = document.getElementById("exam");
+      const q = questions[index], letters = ["A","B","C","D"];
+      exam.innerHTML = `<h3>Q${index+1}: ${q.q}</h3>`;
+      q.options.forEach((opt,i) => {
+        const checked = answers[index]==i?"checked":"";
+        exam.innerHTML += `
+          <label>
+            <input type="radio" name="q${index}" value="${i}" ${checked}
+              onchange="answers[${index}]=${i}">
+            <b>${letters[i]}.</b> ${opt}
+          </label><br>`;
+      });
+    }
+
+    function nextQuestion(){ if(current<questions.length-1){current++;loadQuestion(current);} }
+    function prevQuestion(){ if(current>0){current--;loadQuestion(current);} }
+    function switchSubject(){ window.location.href="../index.html"; }
+
+    function submitExam(){
+      let score=0;
+      questions.forEach((q,i)=>{ if(answers[i]==q.answer) score++; });
+      document.getElementById("result").innerText = `${student}, your score: ${score}/${questions.length}`;
+      clearInterval(timer);
+    }
+
+    startTimer();
+    loadQuestion(current);
+  </script>
+</body>
+</html>

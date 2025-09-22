@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CBT Exam Portal</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="container">
+    <h1>Welcome to the CBT Exam</h1>
+    <p>Enter your name to begin:</p>
+    <input type="text" id="studentName" placeholder="Your Name">
+    <button onclick="saveName()">Continue</button>
+
+    <div id="subjects" style="display:none; margin-top:20px;">
+      <h2>Select Subject</h2>
+      <button onclick="goTo('subjects/math.html')">Mathematics</button>
+      <button onclick="goTo('subjects/english.html')">English</button>
+      <button onclick="goTo('subjects/crs.html')">CRS</button>
+    </div>
+  </div>
+
+  <script>
+    function saveName() {
+      const name = document.getElementById("studentName").value.trim();
+      if (name === "") {
+        alert("Please enter your name!");
+        return;
+      }
+      localStorage.setItem("cbt_student_name", name);
+      document.getElementById("subjects").style.display = "block";
+    }
+    function goTo(page) {
+      window.location.href = page;
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CRS Exam</title>
+  <link rel="stylesheet" href="../style.css">
+</head>
+<body>
+  <div class="container">
+    <h2>Christian Religious Studies Exam</h2>
+    <p id="welcome"></p>
+    <div id="timer">Time left: 40:00</div>
+    <div id="exam"></div>
+
+    <div class="nav-buttons">
+      <button onclick="prevQuestion()">Previous</button>
+      <button onclick="nextQuestion()">Next</button>
+      <button onclick="switchSubject()">Switch Subject</button>
+    </div>
+
+    <button onclick="submitExam()">Submit Exam</button>
+    <div id="result"></div>
+  </div>
+
+  <script>
+    const student = localStorage.getItem("cbt_student_name") || "Student";
+    document.getElementById("welcome").innerText = `Good luck, ${student}!`;
+
+    const questions = [
+      { q: "Who was the first man created by God?", options: ["Abraham","Moses","Adam","Noah"], answer: 2 },
+      { q: "Where was Jesus born?", options: ["Nazareth","Bethlehem","Jerusalem","Galilee"], answer: 1 },
+      { q: "Who led the Israelites out of Egypt?", options: ["David","Moses","Joshua","Aaron"], answer: 1 },
+      { q: "How many disciples did Jesus have?", options: ["10","12","7","70"], answer: 1 },
+      { q: "Who killed Goliath?", options: ["Saul","Samuel","David","Solomon"], answer: 2 },
+      { q: "First miracle of Jesus?", options: ["Healing blind man","Feeding 5000","Walking on water","Turning water to wine"], answer: 3 },
+      { q: "Who denied Jesus three times?", options: ["Peter","John","Thomas","Paul"], answer: 0 },
+      { q: "Which prophet was swallowed by a fish?", options: ["Elijah","Jonah","Daniel","Isaiah"], answer: 1 },
+      { q: "What is the first book of the Bible?", options: ["Exodus","Genesis","Leviticus","Numbers"], answer: 1 },
+      { q: "Who baptized Jesus?", options: ["Peter","John the Baptist","Paul","Andrew"], answer: 1 }
+    ];
+
+    let time=40*60,timer,current=0,answers=[];
+
+    function startTimer(){const t=document.getElementById("timer");timer=setInterval(()=>{let min=Math.floor(time/60),sec=time%60;t.innerText=`Time left: ${min}:${sec<10?"0"+sec:sec}`;if(time--<=0){clearInterval(timer);submitExam();}},1000);}
+    function loadQuestion(i){const exam=document.getElementById("exam");const q=questions[i],letters=["A","B","C","D"];exam.innerHTML=`<h3>Q${i+1}: ${q.q}</h3>`;q.options.forEach((opt,j)=>{const checked=answers[i]==j?"checked":"";exam.innerHTML+=`<label><input type="radio" name="q${i}" value="${j}" ${checked} onchange="answers[${i}]=${j}"><b>${letters[j]}.</b> ${opt}</label><br>`;});}
+    function nextQuestion(){if(current<questions.length-1){current++;loadQuestion(current);}}
+    function prevQuestion(){if(current>0){current--;loadQuestion(current);}}
+    function switchSubject(){window.location.href="../index.html";}
+    function submitExam(){let score=0;questions.forEach((q,i)=>{if(answers[i]==q.answer)score++;});document.getElementById("result").innerText=`${student}, your score: ${score}/${questions.length}`;clearInterval(timer);}
+    startTimer();loadQuestion(current);
+  </script>
+</body>
+</html>
